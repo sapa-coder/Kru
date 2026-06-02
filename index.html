@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ความในใจถึงคุณครู</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mali:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-cream: #fbf7f0;
+            --paper-cream: #f4edd8;
+            --line-color: #e4d3b2;
+            --text-dark: #4a3f35;
+            --accent-brown: #8c7662;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Mali', 'Itim', cursive;
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        .section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* ส่วนที่ 1: หน้าปก */
+        #section1 {
+            background-color: var(--bg-cream);
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .intro-text {
+            font-size: 2.5rem;
+            color: var(--text-dark);
+            max-width: 600px;
+            line-height: 1.6;
+            animation: fadeInOut 3s infinite ease-in-out;
+        }
+
+        .click-hint {
+            margin-top: 30px;
+            font-size: 1.2rem;
+            color: var(--accent-brown);
+            opacity: 0.7;
+        }
+
+        /* ส่วนที่ 2: ตู้กาชาปอง */
+        #section2 {
+            display: none;
+            background-color: var(--bg-cream);
+        }
+
+        /* จำลองโครงสร้างตู้กาชาปองแนวมินิมอล */
+        .gacha-machine {
+            width: 280px;
+            height: 400px;
+            background: var(--paper-cream);
+            border: 4px solid var(--accent-brown);
+            border-radius: 40px 40px 20px 20px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .gacha-display {
+            height: 60%;
+            border-bottom: 4px solid var(--accent-brown);
+            position: relative;
+            overflow: hidden;
+            background: rgba(255,255,255,0.3);
+            border-radius: 35px 35px 0 0;
+        }
+
+        /* ลูกบอลจำลองในตู้ */
+        .ball-pool {
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            width: 240px;
+            height: 80px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .pool-ball {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-brown);
+            background: var(--bg-cream);
+        }
+
+        .gacha-control {
+            height: 40%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .crank {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 4px solid var(--accent-brown);
+            background: var(--bg-cream);
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.1s linear;
+        }
+
+        .crank::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 10px;
+            background: var(--accent-brown);
+            transform: translate(-50%, -50%);
+            border-radius: 5px;
+        }
+
+        .crank.spinning {
+            animation: spin 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        /* อนิเมชั่นลูกกาชาปองหล่น */
+        .gacha-slot {
+            width: 60px;
+            height: 50px;
+            background: #e2d7be;
+            border: 3px solid var(--accent-brown);
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            bottom: 0;
+        }
+
+        .dropped-ball {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 3px solid var(--accent-brown);
+            background: var(--paper-cream);
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            z-index: 10;
+        }
+
+        .dropped-ball.fall {
+            display: block;
+            animation: fallAndBounce 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        /* เอฟเฟคแสงขาว */
+        .flash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .flash-active {
+            animation: flashEffect 1s ease-out forwards;
+        }
+
+        /* ส่วนที่ 3: แบบฟอร์มการ์ดข้อความ */
+        #section3 {
+            display: none;
+            background-color: var(--bg-cream);
+        }
+
+        .paper-card {
+            background-color: var(--paper-cream);
+            width: 90%;
+            max-width: 500px;
+            padding: 40px 30px;
+            border-radius: 4px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.05);
+            position: relative;
+            border-left: 2px dashed var(--line-color);
+            transform: scale(0.8);
+            opacity: 0;
+        }
+
+        .paper-card.reveal {
+            animation: paperOpen 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .paper-card h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            color: var(--text-dark);
+            border-bottom: 2px dashed var(--line-color);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-bottom: 2px solid var(--line-color);
+            background: transparent;
+            font-family: 'Mali', cursive;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            outline: none;
+            resize: none;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-bottom-color: var(--accent-brown);
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: var(--accent-brown);
+            color: var(--bg-cream);
+            border: none;
+            border-radius: 20px;
+            font-family: 'Mali', cursive;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #736050;
+        }
+
+        .status-message {
+            display: none;
+            text-align: center;
+            font-size: 1.4rem;
+            color: var(--text-dark);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* ส่วนที่ 4: บอร์ดแสดงข้อความจากเพื่อนๆ */
+        #section4 {
+            display: none;
+            background-color: var(--bg-cream);
+            justify-content: flex-start;
+            padding-top: 60px;
+        }
+
+        .board-title {
+            font-size: 2rem;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .message-grid {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 20px;
+        }
+
+        .sticky-note {
+            background: var(--paper-cream);
+            padding: 20px;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.05);
+            border-radius: 2px;
+            position: relative;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: rotate(-1s);
+        }
+
+        .sticky-note:nth-child(even) {
+            transform: rotate(1.5deg);
+        }
+
+        .sticky-note:nth-child(3n) {
+            transform: rotate(-2deg);
+        }
+
+        .note-to {
+            font-size: 1rem;
+            font-weight: bold;
+            border-bottom: 1px dashed var(--line-color);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .note-body {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .note-from {
+            text-align: right;
+            font-size: 0.95rem;
+            margin-top: 15px;
+            font-style: italic;
+            color: var(--accent-brown);
+        }
+
+        /* คีย์เฟรมอนิเมชั่นทั้งหมด */
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.6; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-5px); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fallAndBounce {
+            0% { top: -100px; transform: translateX(-50%) scaleY(1) rotate(0deg); }
+            45% { top: 220px; transform: translateX(-50%) scaleY(1) rotate(180deg); }
+            55% { top: 190px; transform: translateX(-50%) scaleY(0.9) rotate(220deg); }
+            65% { top: 220px; transform: translateX(-50%) scaleY(1) rotate(260deg); }
+            75% { top: 205px; transform: translateX(-50%) scaleY(0.95) rotate(290deg); }
+            85% { top: 220px; transform: translateX(-50%) scaleY(1) rotate(320deg); }
+            100% { top: 220px; transform: translateX(-40px) scaleY(1) rotate(360deg); }
+        }
+
+        @keyframes flashEffect {
+            0% { opacity: 0; }
+            40% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes paperOpen {
+            from { transform: scale(0.8) rotate(-3deg); opacity: 0; }
+            to { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flash-overlay" id="flash"></div>
+
+    <section class="section" id="section1" onclick="goToSection2()">
+        <div class="intro-text">นักเรียนมีอะไรอยากบอกกับครูของนักเรียน?</div>
+        <div class="click-hint">คลิกที่หน้าจอเพื่อเริ่มหมุนกาชาปองกันเลย</div>
+    </section>
+
+    <section class="section" id="section2">
+        <div class="gacha-machine">
+            <div class="gacha-display">
+                <div class="ball-pool">
+                    <div class="pool-ball"></div><div class="pool-ball"></div><div class="pool-ball"></div>
+                    <div class="pool-ball"></div><div class="pool-ball"></div><div class="pool-ball"></div>
+                    <div class="pool-ball"></div><div class="pool-ball"></div><div class="pool-ball"></div>
+                </div>
+            </div>
+            <div class="gacha-control">
+                <div class="crank" id="crank" onclick="spinCrank()"></div>
+                <div class="gacha-slot"></div>
+            </div>
+            <div class="dropped-ball" id="gachaBall"></div>
+        </div>
+    </section>
+
+    <section class="section" id="section3">
+        <div class="paper-card" id="paperCard">
+            <div id="formContainer">
+                <h2>ความในใจจากนักเรียน</h2>
+                <div class="form-group">
+                    <label>1. อยากจะบอกกับครูอะไร (ชื่อคุณครู)</label>
+                    <input type="text" id="teacherName" required placeholder="ระบุชื่อคุณครู">
+                </div>
+                <div class="form-group">
+                    <label>2. มีอะไรอยากจะบอกกับครูคนนี้</label>
+                    <textarea id="message" rows="4" required placeholder="เขียนความในใจตรงนี้ได้เลย"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>3. นักเรียนชื่ออะไร</label>
+                    <input type="text" id="studentName" required placeholder="ระบุชื่อของนักเรียน">
+                </div>
+                <button class="submit-btn" onclick="submitMessage()">ส่งความในใจ</button>
+            </div>
+            <div class="status-message" id="statusMessage">
+                คุณได้บอกความในใจกับคุณครูคนนี้แล้ว
+                <button class="submit-btn" onclick="goToSection4()">ดูความในใจของเพื่อนๆ</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="section4">
+        <div class="board-title">กระดาษความในใจจากนักเรียนทั้งหมด</div>
+        <div class="message-grid" id="messageGrid">
+            <div style="text-align: center; grid-column: 1/-1;">กำลังโหลดข้อความน่ารักๆ...</div>
+        </div>
+    </section>
+
+    <script>
+        // แทนที่ด้วย Web App URL ที่ได้จากขั้นตอนการ Deploy Google Apps Script
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxfFc-9XHbfOg46oRSDYWLePQJfmQTahJ9fZU31ZAHv90fnzwtrvurLlDdrZl-iA0ulHQ/exec";
+
+        function goToSection2() {
+            document.getElementById('section1').style.display = 'none';
+            document.getElementById('section2').style.display = 'flex';
+        }
+
+        function spinCrank() {
+            const crank = document.getElementById('crank');
+            const ball = document.getElementById('gachaBall');
+            const flash = document.getElementById('flash');
+
+            if (crank.classList.contains('spinning')) return;
+
+            crank.classList.add('spinning');
+
+            // เริ่มกระบวนการตกของลูกกาชาปองหลังจากหมุนไปสักพัก
+            setTimeout(() => {
+                ball.classList.add('fall');
+            }, 600);
+
+            // เมื่อลูกกาชาปองนิ่งแล้ว จึงจะเกิดเอฟเฟคแสงขาว
+            setTimeout(() => {
+                flash.classList.add('flash-active');
+            }, 2100);
+
+            // ย้ายไปยังหน้าเขียนข้อความหลักจากแสงวาบหายไป
+            setTimeout(() => {
+                document.getElementById('section2').style.display = 'none';
+                document.getElementById('section3').style.display = 'flex';
+                document.getElementById('paperCard').classList.add('reveal');
+            }, 2600);
+        }
+
+        function submitMessage() {
+            const teacherName = document.getElementById('teacherName').value.trim();
+            const message = document.getElementById('message').value.trim();
+            const studentName = document.getElementById('studentName').value.trim();
+
+            if (!teacherName || !message || !studentName) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วนก่อนส่งนะครับ');
+                return;
+            }
+
+            const payload = {
+                teacherName: teacherName,
+                message: message,
+                studentName: studentName
+            };
+
+            // แสดงสถานะระหว่างส่งข้อมูล
+            document.getElementById('formContainer').style.display = 'none';
+            const statusText = document.getElementById('statusMessage');
+            statusText.style.display = 'block';
+            statusText.innerHTML = 'กำลังส่งความในใจไปยังกล่องเก็บข้อความ...';
+
+            // ส่งข้อมูลไปยัง Google Apps Script ด้วย fetch API
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors', // บังคับไม่เปิดเผยทรัพยากรข้ามต้นทางสำหรับกระบวนการส่งของ Apps Script
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                // อัปเดตสถานะสำเร็จหลังจากระบบส่งเรียบร้อย
+                statusText.innerHTML = `
+                    คุณได้บอกความในใจกับคุณครูคนนี้แล้ว
+                    <button class="submit-btn" onclick="goToSection4()">ดูความในใจของเพื่อนๆ</button>
+                `;
+                // โหลดข้อมูลล่าสุดมาเตรียมไว้รอในหน้า 4
+                fetchMessages();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาลองใหม่อีกครั้ง');
+                document.getElementById('formContainer').style.display = 'block';
+                statusText.style.display = 'none';
+            });
+        }
+
+        function goToSection4() {
+            document.getElementById('section3').style.display = 'none';
+            document.getElementById('section4').style.display = 'flex';
+        }
+
+        function fetchMessages() {
+            const grid = document.getElementById('messageGrid');
+
+            fetch(WEB_APP_URL)
+            .then(response => response.json())
+            .then(data => {
+                grid.innerHTML = '';
+                
+                if(data.length === 0) {
+                    grid.innerHTML = '<div style="text-align: center; grid-column: 1/-1;">ยังไม่มีข้อความในตอนนี้ มาร่วมเขียนกันเถอะ</div>';
+                    return;
+                }
+
+                // นำข้อมูลที่ได้วนลูปแสดงผลเป็นการ์ดกระดาษโน้ต
+                data.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'sticky-note';
+                    card.innerHTML = `
+                        <div class="note-to">ถึง: ${escapeHtml(item.teacherName)}</div>
+                        <div class="note-body">${escapeHtml(item.message)}</div>
+                        <div class="note-from">จาก: ${escapeHtml(item.studentName)}</div>
+                    `;
+                    grid.appendChild(card);
+                });
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                grid.innerHTML = '<div style="text-align: center; grid-column: 1/-1;">ไม่สามารถดึงข้อมูลได้ในขณะนี้</div>';
+            });
+        }
+
+        // ฟังก์ชันช่วยทำความสะอาดข้อความเพื่อความปลอดภัย
+        function escapeHtml(text) {
+            if(!text) return '';
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
