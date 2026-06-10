@@ -10,11 +10,13 @@
     
     <style>
         :root {
-            --bg-cream: #fbf7f0;
-            --paper-cream: #f4edd8;
-            --line-color: #e4d3b2;
-            --text-dark: #4a3f35;
-            --accent-brown: #8c7662;
+            --bg-cream: #e6f2f7; /* ปรับพื้นหลังให้เป็นสีฟ้าอ่อนพาสเทลตามรูปภาพ */
+            --paper-cream: #ffffff;
+            --line-color: #f0e4dc;
+            --text-dark: #2b2b2b;
+            --accent-brown: #333333; /* ใช้สีเข้มสไตล์เส้นวาดมือการ์ตูน */
+            --gacha-red: #f15a42;
+            --gacha-blue: #1fa3da;
         }
 
         * {
@@ -28,6 +30,7 @@
             background-color: var(--bg-cream);
             color: var(--text-dark);
             overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .section {
@@ -36,7 +39,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 15px;
             position: relative;
         }
 
@@ -48,85 +51,215 @@
         }
 
         .intro-text {
-            font-size: 2.5rem;
+            font-size: 1.6rem; /* ปรับลดขนาดลงสำหรับมือถือ */
+            font-weight: bold;
             color: var(--text-dark);
-            max-width: 600px;
-            line-height: 1.6;
-            animation: fadeInOut 3s infinite ease-in-out;
+            max-width: 320px;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        
+        .sub-intro-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            margin-bottom: 20px;
         }
 
         .click-hint {
-            margin-top: 30px;
-            font-size: 1.2rem;
-            color: var(--accent-brown);
-            opacity: 0.7;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            color: #666;
+            opacity: 0.8;
+            animation: fadeInOut 2s infinite ease-in-out;
         }
 
-        /* ส่วนที่ 2: ตู้กาชาปอง */
+        /* ส่วนที่ 2: ตู้กาชาปองดีไซน์ใหม่ตามรูป */
         #section2 {
             display: none;
             background-color: var(--bg-cream);
         }
 
-        /* จำลองโครงสร้างตู้กาชาปองแนวมินิมอล */
         .gacha-machine {
-            width: 280px;
-            height: 400px;
-            background: var(--paper-cream);
-            border: 4px solid var(--accent-brown);
-            border-radius: 40px 40px 20px 20px;
+            width: 290px;
+            height: 440px;
+            background: #ffffff;
+            border: 3.5px solid var(--accent-brown);
+            border-radius: 24px;
             position: relative;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            box-shadow: 0 8px 0 rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
+        /* ฝาบนตู้สีแดง */
+        .gacha-top {
+            height: 25px;
+            background: var(--gacha-red);
+            border-bottom: 3.5px solid var(--accent-brown);
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+        }
+
+        /* ส่วนกระจกโชว์ */
         .gacha-display {
-            height: 60%;
-            border-bottom: 4px solid var(--accent-brown);
+            height: 200px;
+            border-bottom: 3.5px solid var(--accent-brown);
             position: relative;
             overflow: hidden;
-            background: rgba(255,255,255,0.3);
-            border-radius: 35px 35px 0 0;
+            background: #ffffff;
+            padding: 10px;
+        }
+
+        /* ป้าย Open When You're Ready ด้านในตู้ */
+        .gacha-poster {
+            width: 85%;
+            height: 80%;
+            background: #fdf3e7;
+            border: 2.5px solid var(--accent-brown);
+            margin: 5px auto 0 auto;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .poster-text {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #e85533;
+            line-height: 1.1;
+            font-family: 'Arial Black', sans-serif;
+        }
+        
+        .poster-sub {
+            font-size: 0.65rem;
+            background: #1fa3da;
+            color: white;
+            padding: 1px 6px;
+            border-radius: 3px;
+            margin-top: 4px;
         }
 
         /* ลูกบอลจำลองในตู้ */
         .ball-pool {
             position: absolute;
-            bottom: 10px;
-            left: 20px;
-            width: 240px;
-            height: 80px;
+            bottom: -5px;
+            left: 5%;
+            width: 90%;
+            height: 55px;
             display: flex;
             flex-wrap: wrap;
-            gap: 5px;
+            gap: 2px;
             justify-content: center;
+            z-index: 1;
         }
 
         .pool-ball {
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
-            border: 2px solid var(--accent-brown);
-            background: var(--bg-cream);
+            border: 2.5px solid var(--accent-brown);
+            background: linear-gradient(to bottom, #f15a42 50%, #ffffff 50%);
+        }
+        .pool-ball:nth-child(2n) { background: linear-gradient(to bottom, #1fa3da 50%, #ffffff 50%); }
+        .pool-ball:nth-child(3n) { background: linear-gradient(to bottom, #f9bf14 50%, #ffffff 50%); }
+        .pool-ball:nth-child(4n) { background: linear-gradient(to bottom, #10a959 50%, #ffffff 50%); }
+
+        /* ส่วนควบคุมช่วงล่างของตู้ */
+        .gacha-control {
+            flex-grow: 1;
+            background: #ffffff;
+            position: relative;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            align-items: center;
+            justify-items: center;
         }
 
-        .gacha-control {
-            height: 40%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            position: relative;
+        /* ตกแต่งดีไซน์แผงเหรียญและป้ายเตือนต่างๆ ให้เหมือนรูป */
+        .gacha-badge-1 {
+            grid-column: 1;
+            grid-row: 1;
+            width: 55px;
+            height: 25px;
+            border: 2px solid var(--accent-brown);
+            border-radius: 4px;
+            font-size: 0.6rem;
+            text-align: center;
+            line-height: 21px;
+            font-weight: bold;
+            color: #1fa3da;
+        }
+
+        .gacha-badge-2 {
+            position: absolute;
+            top: 10px;
+            left: 80px;
+            width: 25px;
+            height: 16px;
+            background: #f479a5;
+            border: 1.5px solid var(--accent-brown);
+            border-radius: 2px;
+            font-size: 0.45rem;
+            color: white;
+            text-align: center;
+        }
+
+        /* ปุ่มน้ำเงินขวา */
+        .gacha-btn-blue {
+            grid-column: 2;
+            grid-row: 1;
+            width: 32px;
+            height: 32px;
+            background: var(--gacha-blue);
+            border: 2.5px solid var(--accent-brown);
+            border-radius: 50%;
+            justify-self: end;
+            margin-right: 25px;
+            box-shadow: 0 3px 0 var(--accent-brown);
+        }
+
+        /* ป้ายคำเตือนฝั่งซ้ายล่าง */
+        .gacha-notice {
+            grid-column: 1;
+            grid-row: 2;
+            width: 75px;
+            height: 35px;
+            border: 2px solid var(--accent-brown);
+            font-size: 0.45rem;
+            padding: 2px;
+            line-height: 1.1;
+            background: #fff;
+            margin-left: 10px;
+        }
+
+        /* ตัวหมุนตรงกลางตู้ */
+        .crank-zone {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
         }
 
         .crank {
-            width: 70px;
-            height: 70px;
+            width: 85px;
+            height: 85px;
             border-radius: 50%;
-            border: 4px solid var(--accent-brown);
-            background: var(--bg-cream);
+            border: 3.5px solid var(--accent-brown);
+            background: #ffffff;
             cursor: pointer;
             position: relative;
-            transition: transform 0.1s linear;
+            box-shadow: inset 0 0 0 8px var(--gacha-blue);
         }
 
         .crank::before {
@@ -134,45 +267,57 @@
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 40px;
-            height: 10px;
-            background: var(--accent-brown);
+            width: 55px;
+            height: 22px;
+            background: #ffffff;
+            border: 3.5px solid var(--accent-brown);
             transform: translate(-50%, -50%);
-            border-radius: 5px;
+            border-radius: 12px;
         }
 
         .crank.spinning {
             animation: spin 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
         }
 
-        /* อนิเมชั่นลูกกาชาปองหล่น */
+        /* ช่องรับของด้านขวาล่าง */
         .gacha-slot {
-            width: 60px;
-            height: 50px;
-            background: #e2d7be;
-            border: 3px solid var(--accent-brown);
-            border-radius: 10px 10px 0 0;
-            position: absolute;
-            bottom: 0;
+            grid-column: 2;
+            grid-row: 2;
+            width: 65px;
+            height: 55px;
+            background: #999999;
+            border: 3.5px solid var(--accent-brown);
+            border-radius: 8px;
+            justify-self: end;
+            margin-right: 20px;
+            position: relative;
         }
 
+        /* ฐานตู้สีแดงด้านล่างสุด */
+        .gacha-bottom {
+            height: 15px;
+            background: var(--gacha-red);
+            border-top: 3.5px solid var(--accent-brown);
+        }
+
+        /* อนิเมชั่นลูกบอลหล่นมาที่ช่องรับของ */
         .dropped-ball {
-            width: 45px;
-            height: 45px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
             border: 3px solid var(--accent-brown);
-            background: var(--paper-cream);
+            background: linear-gradient(to bottom, var(--gacha-red) 50%, #ffffff 50%);
             position: absolute;
-            top: -100px;
+            top: 150px;
             left: 50%;
             transform: translateX(-50%);
             display: none;
-            z-index: 10;
+            z-index: 3;
         }
 
         .dropped-ball.fall {
             display: block;
-            animation: fallAndBounce 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            animation: fallToSlot 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
         }
 
         /* เอฟเฟคแสงขาว */
@@ -189,7 +334,7 @@
         }
 
         .flash-active {
-            animation: flashEffect 1s ease-out forwards;
+            animation: flashEffect 0.8s ease-out forwards;
         }
 
         /* ส่วนที่ 3: แบบฟอร์มการ์ดข้อความ */
@@ -200,80 +345,86 @@
 
         .paper-card {
             background-color: var(--paper-cream);
-            width: 90%;
-            max-width: 500px;
-            padding: 40px 30px;
-            border-radius: 4px;
-            box-shadow: 5px 5px 15px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 340px; /* บีบขนาดการ์ดฟอร์มให้พอดีมือถือพอดี */
+            padding: 25px 20px;
+            border: 3px solid var(--accent-brown);
+            border-radius: 16px;
+            box-shadow: 0 6px 0 var(--accent-brown);
             position: relative;
-            border-left: 2px dashed var(--line-color);
-            transform: scale(0.8);
+            transform: scale(0.9);
             opacity: 0;
         }
 
         .paper-card.reveal {
-            animation: paperOpen 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: paperOpen 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
         }
 
         .paper-card h2 {
             text-align: center;
-            margin-bottom: 25px;
-            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-size: 1.3rem; /* ตัวอักษรขนาดพอดีมือถือ */
             color: var(--text-dark);
             border-bottom: 2px dashed var(--line-color);
-            padding-bottom: 10px;
+            padding-bottom: 8px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 8px;
-            font-size: 1.1rem;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
         }
 
         .form-group input, .form-group textarea {
             width: 100%;
-            padding: 10px;
-            border: none;
-            border-bottom: 2px solid var(--line-color);
-            background: transparent;
+            padding: 8px 12px;
+            border: 2px solid var(--accent-brown);
+            border-radius: 8px;
+            background: #fff;
             font-family: 'Mali', cursive;
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             color: var(--text-dark);
             outline: none;
             resize: none;
         }
 
         .form-group input:focus, .form-group textarea:focus {
-            border-bottom-color: var(--accent-brown);
+            background: #fffdf9;
+            border-color: var(--gacha-blue);
         }
 
         .submit-btn {
             display: block;
             width: 100%;
-            padding: 12px;
-            background: var(--accent-brown);
-            color: var(--bg-cream);
-            border: none;
+            padding: 10px;
+            background: var(--gacha-red);
+            color: white;
+            border: 2.5px solid var(--accent-brown);
             border-radius: 20px;
             font-family: 'Mali', cursive;
-            font-size: 1.2rem;
+            font-size: 1.05rem;
+            font-weight: bold;
             cursor: pointer;
-            margin-top: 25px;
-            transition: background 0.2s;
+            margin-top: 15px;
+            box-shadow: 0 4px 0 var(--accent-brown);
+            transition: transform 0.1s;
         }
 
-        .submit-btn:hover {
-            background: #736050;
+        .submit-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--accent-brown);
         }
 
         .status-message {
             display: none;
             text-align: center;
-            font-size: 1.4rem;
+            font-size: 1.1rem;
+            font-weight: bold;
             color: var(--text-dark);
             animation: fadeIn 0.5s ease forwards;
         }
@@ -283,75 +434,70 @@
             display: none;
             background-color: var(--bg-cream);
             justify-content: flex-start;
-            padding-top: 60px;
+            padding-top: 30px;
         }
 
         .board-title {
-            font-size: 2rem;
-            margin-bottom: 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
             text-align: center;
+            max-width: 300px;
         }
 
         .message-grid {
             width: 100%;
-            max-width: 1000px;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 25px;
-            padding: 20px;
+            max-width: 350px; /* ขนาดกริตพอดีหนึ่งแถวแนวตั้งในมือถือ */
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 10px;
         }
 
         .sticky-note {
-            background: var(--paper-cream);
-            padding: 20px;
-            box-shadow: 3px 3px 10px rgba(0,0,0,0.05);
-            border-radius: 2px;
+            background: #ffffff;
+            padding: 15px;
+            border: 2.5px solid var(--accent-brown);
+            box-shadow: 4px 4px 0 var(--accent-brown);
+            border-radius: 12px;
             position: relative;
-            min-height: 180px;
+            min-height: 120px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transform: rotate(-1s);
-        }
-
-        .sticky-note:nth-child(even) {
-            transform: rotate(1.5deg);
-        }
-
-        .sticky-note:nth-child(3n) {
-            transform: rotate(-2deg);
         }
 
         .note-to {
-            font-size: 1rem;
+            font-size: 0.9rem;
             font-weight: bold;
-            border-bottom: 1px dashed var(--line-color);
-            padding-bottom: 5px;
-            margin-bottom: 10px;
+            border-bottom: 1.5px dashed var(--line-color);
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+            color: var(--gacha-blue);
         }
 
         .note-body {
-            font-size: 1.1rem;
-            line-height: 1.5;
+            font-size: 0.95rem;
+            line-height: 1.4;
             flex-grow: 1;
         }
 
         .note-from {
             text-align: right;
-            font-size: 0.95rem;
-            margin-top: 15px;
-            font-style: italic;
-            color: var(--accent-brown);
+            font-size: 0.85rem;
+            margin-top: 8px;
+            font-weight: bold;
+            color: var(--gacha-red);
         }
 
-        /* คีย์เฟรมอนิเมชั่นทั้งหมด */
+        /* คีย์เฟรมอนิเมชั่น */
         @keyframes fadeIn {
             from { opacity: 0; } to { opacity: 1; }
         }
 
         @keyframes fadeInOut {
-            0%, 100% { opacity: 0.6; transform: translateY(0); }
-            50% { opacity: 1; transform: translateY(-5px); }
+            0%, 100% { opacity: 0.5; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1); }
         }
 
         @keyframes spin {
@@ -359,14 +505,13 @@
             100% { transform: rotate(360deg); }
         }
 
-        @keyframes fallAndBounce {
-            0% { top: -100px; transform: translateX(-50%) scaleY(1) rotate(0deg); }
-            45% { top: 220px; transform: translateX(-50%) scaleY(1) rotate(180deg); }
-            55% { top: 190px; transform: translateX(-50%) scaleY(0.9) rotate(220deg); }
-            65% { top: 220px; transform: translateX(-50%) scaleY(1) rotate(260deg); }
-            75% { top: 205px; transform: translateX(-50%) scaleY(0.95) rotate(290deg); }
-            85% { top: 220px; transform: translateX(-50%) scaleY(1) rotate(320deg); }
-            100% { top: 220px; transform: translateX(-40px) scaleY(1) rotate(360deg); }
+        /* ปรับอนิเมชั่นการตกให้อิงตามตำแหน่งโครงสร้างตู้ใหม่ */
+        @keyframes fallToSlot {
+            0% { top: 120px; left: 50%; transform: translateX(-50%) scale(0.6); opacity: 0; }
+            30% { top: 220px; left: 50%; transform: translateX(-50%) scale(1); opacity: 1; }
+            50% { top: 290px; left: 50%; transform: translateX(-50%); }
+            70% { top: 350px; left: 70%; transform: translateX(-50%) rotate(180deg); }
+            100% { top: 355px; left: 74%; transform: translateX(-50%) rotate(360deg); }
         }
 
         @keyframes flashEffect {
@@ -376,8 +521,8 @@
         }
 
         @keyframes paperOpen {
-            from { transform: scale(0.8) rotate(-3deg); opacity: 0; }
-            to { transform: scale(1) rotate(0deg); opacity: 1; }
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
         }
     </style>
 </head>
@@ -386,23 +531,41 @@
     <div class="flash-overlay" id="flash"></div>
 
     <section class="section" id="section1" onclick="goToSection2()">
-        <div class="intro-text">นักเรียนมีอะไรอยากบอกกับครูของนักเรียน?</div>
-        <div class="click-hint">คลิกที่หน้าจอเพื่อเริ่มหมุนกาชาปองกันเลย</div>
+        <div class="intro-text">PREVIEW</div>
+        <div class="sub-intro-text">A tiny gacha for you</div>
+        <div class="click-hint"> คลิกที่หน้าจอเพื่อเริ่มหมุนกาชาปองกันเลย </div>
     </section>
 
     <section class="section" id="section2">
         <div class="gacha-machine">
+            <div class="gacha-top"></div>
+            
             <div class="gacha-display">
+                <div class="gacha-poster">
+                    <div class="poster-text">OPEN<br>WHEN<br>YOU'RE<br>READY.</div>
+                    <div class="poster-sub">¥200</div>
+                </div>
                 <div class="ball-pool">
                     <div class="pool-ball"></div><div class="pool-ball"></div><div class="pool-ball"></div>
                     <div class="pool-ball"></div><div class="pool-ball"></div><div class="pool-ball"></div>
                     <div class="pool-ball"></div><div class="pool-ball"></div><div class="pool-ball"></div>
                 </div>
             </div>
+            
             <div class="gacha-control">
-                <div class="crank" id="crank" onclick="spinCrank()"></div>
+                <div class="gacha-badge-1">各200円</div>
+                <div class="gacha-badge-2">100円</div>
+                <div class="gacha-btn-blue"></div>
+                
+                <div class="crank-zone">
+                    <div class="crank" id="crank" onclick="spinCrank()"></div>
+                </div>
+                
+                <div class="gacha-notice">ハンドルをゆっくり<br>1回転させてください。</div>
                 <div class="gacha-slot"></div>
             </div>
+            
+            <div class="gacha-bottom"></div>
             <div class="dropped-ball" id="gachaBall"></div>
         </div>
     </section>
@@ -435,12 +598,12 @@
     <section class="section" id="section4">
         <div class="board-title">กระดาษความในใจจากนักเรียนทั้งหมด</div>
         <div class="message-grid" id="messageGrid">
-            <div style="text-align: center; grid-column: 1/-1;">กำลังโหลดข้อความน่ารักๆ...</div>
+            <div style="text-align: center; width: 100%;">กำลังโหลดข้อความน่ารักๆ...</div>
         </div>
     </section>
 
     <script>
-        // แทนที่ด้วย Web App URL ที่ได้จากขั้นตอนการ Deploy Google Apps Script
+        // แทนที่ด้วย Web App URL ที่ได้จากขั้นตอนการ Deploy Google Apps Script ตัวเดิมของคุณ
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxfFc-9XHbfOg46oRSDYWLePQJfmQTahJ9fZU31ZAHv90fnzwtrvurLlDdrZl-iA0ulHQ/exec";
 
         function goToSection2() {
@@ -457,22 +620,22 @@
 
             crank.classList.add('spinning');
 
-            // เริ่มกระบวนการตกของลูกกาชาปองหลังจากหมุนไปสักพัก
+            // ลูกบอลร่วงหล่นลงตู้
             setTimeout(() => {
                 ball.classList.add('fall');
-            }, 600);
+            }, 500);
 
-            // เมื่อลูกกาชาปองนิ่งแล้ว จึงจะเกิดเอฟเฟคแสงขาว
+            // เกิดแสงแฟลชสีขาวสว่างวาบ
             setTimeout(() => {
                 flash.classList.add('flash-active');
-            }, 2100);
+            }, 1900);
 
-            // ย้ายไปยังหน้าเขียนข้อความหลักจากแสงวาบหายไป
+            // เปิดหน้าฟอร์มกรอกข้อมูลความในใจ
             setTimeout(() => {
                 document.getElementById('section2').style.display = 'none';
                 document.getElementById('section3').style.display = 'flex';
                 document.getElementById('paperCard').classList.add('reveal');
-            }, 2600);
+            }, 2300);
         }
 
         function submitMessage() {
@@ -491,28 +654,24 @@
                 studentName: studentName
             };
 
-            // แสดงสถานะระหว่างส่งข้อมูล
             document.getElementById('formContainer').style.display = 'none';
             const statusText = document.getElementById('statusMessage');
             statusText.style.display = 'block';
             statusText.innerHTML = 'กำลังส่งความในใจไปยังกล่องเก็บข้อความ...';
 
-            // ส่งข้อมูลไปยัง Google Apps Script ด้วย fetch API
             fetch(WEB_APP_URL, {
                 method: 'POST',
-                mode: 'no-cors', // บังคับไม่เปิดเผยทรัพยากรข้ามต้นทางสำหรับกระบวนการส่งของ Apps Script
+                mode: 'no-cors',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(payload)
             })
             .then(() => {
-                // อัปเดตสถานะสำเร็จหลังจากระบบส่งเรียบร้อย
                 statusText.innerHTML = `
-                    คุณได้บอกความในใจกับคุณครูคนนี้แล้ว
+                    คุณได้บอกความในใจกับคุณครูคนนี้แล้ว 🎉
                     <button class="submit-btn" onclick="goToSection4()">ดูความในใจของเพื่อนๆ</button>
                 `;
-                // โหลดข้อมูลล่าสุดมาเตรียมไว้รอในหน้า 4
                 fetchMessages();
             })
             .catch(error => {
@@ -537,11 +696,10 @@
                 grid.innerHTML = '';
                 
                 if(data.length === 0) {
-                    grid.innerHTML = '<div style="text-align: center; grid-column: 1/-1;">ยังไม่มีข้อความในตอนนี้ มาร่วมเขียนกันเถอะ</div>';
+                    grid.innerHTML = '<div style="text-align: center; width: 100%;">ยังไม่มีข้อความในตอนนี้ มาร่วมเขียนกันเถอะ</div>';
                     return;
                 }
 
-                // นำข้อมูลที่ได้วนลูปแสดงผลเป็นการ์ดกระดาษโน้ต
                 data.forEach(item => {
                     const card = document.createElement('div');
                     card.className = 'sticky-note';
@@ -555,11 +713,10 @@
             })
             .catch(error => {
                 console.error('Error:', error);
-                grid.innerHTML = '<div style="text-align: center; grid-column: 1/-1;">ไม่สามารถดึงข้อมูลได้ในขณะนี้</div>';
+                grid.innerHTML = '<div style="text-align: center; width: 100%;">ไม่สามารถดึงข้อมูลได้ในขณะนี้</div>';
             });
         }
 
-        // ฟังก์ชันช่วยทำความสะอาดข้อความเพื่อความปลอดภัย
         function escapeHtml(text) {
             if(!text) return '';
             return text.toString()
@@ -572,3 +729,5 @@
     </script>
 </body>
 </html>
+
+```
